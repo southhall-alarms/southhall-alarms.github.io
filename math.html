@@ -110,5 +110,15 @@
   <script src="js/icons.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/math.js"></script>
+  <!-- GoatCounter: cookieless analytics. Loads only when js/config.js has a site code. -->
+  <script>
+    if (/^[a-z0-9-]+$/i.test(CONFIG.goatcounterCode)) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://gc.zgo.at/count.js';
+      s.dataset.goatcounter = `https://${CONFIG.goatcounterCode}.goatcounter.com/count`;
+      document.body.append(s);
+    }
+  </script>
 </body>
 </html>

@@ -13,7 +13,7 @@ const CONFIG = {
   finals: [{ name: 'Fall 2026', start: '2026-12-14', end: '2026-12-19' }],
 
   // "mycode" from mycode.goatcounter.com. Blank = analytics off.
-  goatcounterCode: '',
+  goatcounterCode: 'southhall-alarms',
 
   // 24h probability cut-offs between FIRE-CON 5|4, 4|3, 3|2 and 2|1.
   fireconThresholds: [0.10, 0.25, 0.45, 0.65],
