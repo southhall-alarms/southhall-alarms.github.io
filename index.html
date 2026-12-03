@@ -8,18 +8,20 @@
   <meta property="og:title" content="South Hall Fire Alarm Tracker">
   <meta property="og:description" content="Days since the last alarm, live. Check before you microwave.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#c8102e">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 22h22z' fill='%23ffd100' stroke='%23111' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M12 9v6M12 18h.01' stroke='%23111' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@800;900&family=VT323&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&family=VT323&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the chaos</a>
 
   <header class="ticker">
     <p><b><i data-icon="alert"></i> EMERGENCY-ISH BROADCAST</b> <span id="ticker">Stand by. Locating shoes.</span></p>
+    <button class="theme-toggle" type="button" data-theme-toggle>Dark mode</button>
   </header>
   <div class="tape" aria-hidden="true"></div>
 
@@ -51,7 +53,7 @@
 
 
     <section aria-labelledby="forecast-title">
-      <h2 id="forecast-title">The forecast</h2>
+      <div class="section-head"><h2 id="forecast-title">The forecast</h2><p>Updated every minute, in West Lafayette time</p></div>
       <div class="forecast">
         <div class="panel headline">
           <p class="big" id="p24">--%</p>
@@ -71,12 +73,12 @@
     </section>
 
     <section aria-labelledby="should-title">
-      <h2 id="should-title">Should I…?</h2>
+      <div class="section-head"><h2 id="should-title">Should I…?</h2><p>Life advice, powered by statistics</p></div>
       <ul class="should" id="should"></ul>
     </section>
 
     <section aria-labelledby="stats-title">
-      <h2 id="stats-title">The numbers</h2>
+      <div class="section-head"><h2 id="stats-title">The numbers</h2><p>Everything since tracking began</p></div>
       <ul class="stats" id="stats"></ul>
       <div class="charts">
         <figure class="card chart">
@@ -91,12 +93,12 @@
     </section>
 
     <section aria-labelledby="ach-title">
-      <h2 id="ach-title">Achievements <span id="ach-count"></span></h2>
+      <div class="section-head"><h2 id="ach-title">Achievements</h2><p id="ach-count"></p></div>
       <ul class="achievements" id="achievements"></ul>
     </section>
 
     <section aria-labelledby="log-title">
-      <h2 id="log-title">Incident log</h2>
+      <div class="section-head"><h2 id="log-title">Incident log</h2><p>Newest first. ~ means the time is approximate.</p></div>
       <label class="search">Search the log
         <input id="search" type="search" placeholder="popcorn, 3am, regret" autocomplete="off">
       </label>

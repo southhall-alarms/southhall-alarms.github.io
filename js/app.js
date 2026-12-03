@@ -259,7 +259,7 @@
 
   function renderAchievements() {
     const list = Model.achievements(alarms, now(), CONFIG);
-    $('ach-count').textContent = `${list.filter(a => a.unlocked).length}/${list.length} unlocked`;
+    $('ach-count').textContent = `${list.filter(a => a.unlocked).length} of ${list.length} unlocked`;
     $('achievements').replaceChildren(...list.map((a, i) => {
       const bar = el('span', { className: 'bar' }, el('i'));
       bar.firstChild.style.width = `${Math.round(a.progress * 100)}%`;
