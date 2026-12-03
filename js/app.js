@@ -343,24 +343,23 @@
       return;
     }
 
+    // Each section renders on its own, so one failure can't blank the rest.
+    const safe = fn => () => {
+      try { fn(); } catch (error) { console.error(`${fn.name} failed:`, error); }
+    };
     test = Model.backtest(alarms, now(), CONFIG);
-    renderClock();
-    renderForecast();
-    renderBacktest();
-    renderStats();
-    renderCharts();
-    renderAchievements();
-    renderLog();
+    [renderClock, renderForecast, renderBacktest, renderStats, renderCharts, renderAchievements, renderLog]
+      .forEach(fn => safe(fn)());
     loadVisitors();
 
-    $('search').addEventListener('input', renderLog);
-    setInterval(renderClock, 1000);
-    setInterval(renderForecast, 60000);
+    $('search').addEventListener('input', safe(renderLog));
+    setInterval(safe(renderClock), 1000);
+    setInterval(safe(renderForecast), 60000);
     let width = innerWidth;
     addEventListener('resize', () => {
-      if (innerWidth !== width) { width = innerWidth; renderCharts(); }
+      if (innerWidth !== width) { width = innerWidth; safe(renderCharts)(); }
     });
-    document.fonts.ready.then(renderCharts);
+    document.fonts.ready.then(safe(renderCharts));
   }
 
   start();

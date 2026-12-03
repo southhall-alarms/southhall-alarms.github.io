@@ -76,7 +76,7 @@ It is a non-homogeneous Poisson process, computed in the browser by `js/model.js
 Caveats: the dataset is tiny, missing alarms look like quiet days, and the model knows nothing about drills, microwaves or actual fires. Never use it to decide whether to evacuate.
 
 ## Deploying
-Any static host works: upload the folder as is. There is no build step. `math.html` is a separate page that walks through the model with live numbers.
+Any static host works: upload the folder as is. There is no build step. When you change a page or a script, bump the `?v=` number on every `css/` and `js/` link in `index.html`, `math.html` and `visitors.html` (all the same number). Otherwise a visitor's cached page can pair with a newer script. `tests/assets.test.js` checks they match. `math.html` is a separate page that walks through the model with live numbers.
 
 ## Disclaimer
 **Always evacuate. Every alarm could be real.**
