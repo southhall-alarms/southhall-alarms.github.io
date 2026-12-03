@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The math behind the panic · South Hall Fire Alarm Tracker</title>
+  <meta name="description" content="How the South Hall alarm forecast works: a Poisson process, a Gamma prior and a lot of popcorn.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 22h22z' fill='%23ffd100' stroke='%23111' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M12 9v6M12 18h.01' stroke='%23111' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;800;900&family=VT323&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="math-page">
+  <div class="tape" aria-hidden="true"></div>
+  <main id="main">
+    <a class="more back" href="./"><i data-icon="back"></i> Back to the sign</a>
+    <header class="math-intro">
+      <h1>The math behind the panic</h1>
+      <p>Every number on the main page comes from the formulas below, run in your browser on the current alarm log. Numbers in <mark>yellow</mark> are live. No AI, no servers, just a probability model that has seen some things.</p>
+      <p class="warning" id="warning" role="status" hidden></p>
+    </header>
+
+    <section class="panel step">
+      <h2><span class="num">1</span> Alarms as random arrivals</h2>
+      <p>Start simple. If alarms happen independently at an average rate <var>r</var> per day, the number of alarms <var>N</var> in <var>t</var> days follows a <b>Poisson distribution</b>:</p>
+      <math display="block"><mi>P</mi><mo>(</mo><mi>N</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>t</mi></mrow></msup><mspace width="0.2em"/><msup><mrow><mo>(</mo><mi>r</mi><mi>t</mi><mo>)</mo></mrow><mi>k</mi></msup></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac></math>
+      <p>The chance of <i>at least one</i> alarm is one minus the chance of none:</p>
+      <math display="block"><mi>P</mi><mo>(</mo><mi>N</mi><mo>≥</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>t</mi></mrow></msup></math>
+      <p>Two problems: we don't know <var>r</var>, and the alarm clearly prefers some hours over others. Steps 2 and 3 fix those.</p>
+    </section>
+
+    <section class="panel step">
+      <h2><span class="num">2</span> How often? A Gamma belief about the rate</h2>
+      <p>Instead of pretending to know <var>r</var>, the model keeps a whole <b>Gamma distribution</b> of plausible rates, with shape <var>α</var> and rate <var>β</var>:</p>
+      <math display="block"><mi>p</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>∝</mo><msup><mi>r</mi><mrow><mi>α</mi><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mi>r</mi></mrow></msup><mspace width="1.5em"/><mtext>mean rate</mtext><mo>=</mo><mfrac><mi>α</mi><mi>β</mi></mfrac></math>
+      <p>Read <var>α</var> as "alarms seen" and <var>β</var> as "days watched". Before any data it starts from a mild hunch: <mark data-v="a0"></mark> alarm per <mark data-v="b0"></mark> days. Then each real alarm adds to <var>α</var> and each observed day adds to <var>β</var>, but older ones count less. With a half-life of <var>h</var> = <mark data-v="half"></mark> days, something <var>u</var> days old has weight <math><msup><mn>2</mn><mrow><mo>−</mo><mi>u</mi><mo>/</mo><mi>h</mi></mrow></msup></math>:</p>
+      <math display="block"><mi>α</mi><mo>=</mo><msub><mi>α</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msup><mn>2</mn><mrow><mo>−</mo><msub><mi>u</mi><mi>i</mi></msub><mo>/</mo><mi>h</mi></mrow></msup><mspace width="1.5em"/><mi>β</mi><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><msup><mn>2</mn><mrow><mo>−</mo><mi>u</mi><mo>/</mo><mi>h</mi></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>u</mi></math>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Alarm</th><th scope="col">Age <var>u</var> (days)</th><th scope="col">Weight</th></tr></thead>
+        <tbody id="weights"></tbody>
+      </table></div>
+      <p class="result">Right now: <var>α</var> = <mark data-v="alpha"></mark>, <var>β</var> = <mark data-v="beta"></mark> days, so the model expects about one alarm every <mark data-v="every"></mark> days.</p>
+    </section>
+
+    <section class="panel step">
+      <h2><span class="num">3</span> When? Hour and weekday shapes</h2>
+      <p>Alarms aren't spread evenly, so the rate becomes a function of time. That makes this a <b>non-homogeneous</b> Poisson process:</p>
+      <math display="block"><mi>λ</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>r</mi><mo>·</mo><mi>H</mi><mo>(</mo><mtext>hour of </mtext><mi>t</mi><mo>)</mo><mo>·</mo><mi>D</mi><mo>(</mo><mtext>weekday of </mtext><mi>t</mi><mo>)</mo></math>
+      <p>Each past alarm drops a small Gaussian bump on the clock, wrapping round so 11pm sits next to midnight. A flat layer of <mark data-v="pseudo"></mark> imaginary alarms keeps one weird night from becoming a prophecy. Both curves are scaled to average exactly 1, so they move the odds around the week without changing the total.</p>
+      <math display="block"><mi>H</mi><mo>(</mo><mi>j</mi><mo>)</mo><mo>∝</mo><mfrac><mi>k</mi><mn>24</mn></mfrac><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mn>1</mn><msub><mi>Z</mi><mi>i</mi></msub></mfrac><mi>exp</mi><mo>(</mo><mo>−</mo><mfrac><mrow><mi>d</mi><msup><mrow><mo>(</mo><mi>j</mi><mo>,</mo><msub><mi>h</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></math>
+      <figure class="card chart">
+        <figcaption><b>Hour-of-day multiplier H</b> <span>Above 1 = riskier than average</span></figcaption>
+        <div class="plot" id="hours"></div>
+      </figure>
+      <figure class="card chart">
+        <figcaption><b>Weekday multiplier D</b></figcaption>
+        <div class="plot" id="days"></div>
+      </figure>
+    </section>
+
+    <section class="panel step">
+      <h2><span class="num">4</span> Putting it together</h2>
+      <p>For any window, add up how risky each moment is. That's the <b>exposure</b> <var>Λ</var>, measured in "average days":</p>
+      <math display="block"><mi>Λ</mi><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>0</mn></msub><msub><mi>t</mi><mn>1</mn></msub></msubsup><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo><mspace width="0.1em"/><mi>D</mi><mo>(</mo><mi>t</mi><mo>)</mo><mspace width="0.2em"/><mi>d</mi><mi>t</mi></math>
+      <p>Averaging the Poisson chance of zero alarms over every plausible rate in the Gamma belief has a neat closed form:</p>
+      <math display="block"><mi>P</mi><mo>(</mo><mi>N</mi><mo>=</mo><mn>0</mn><mo>)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>Λ</mi></mrow></msup><mspace width="0.1em"/><mi>p</mi><mo>(</mo><mi>r</mi><mo>)</mo><mspace width="0.2em"/><mi>d</mi><mi>r</mi><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mi>β</mi><mrow><mi>β</mi><mo>+</mo><mi>Λ</mi></mrow></mfrac><mo>)</mo></mrow><mi>α</mi></msup></math>
+      <p class="result">So for the next 24 hours, with <var>Λ</var> = <mark data-v="lambda"></mark>:</p>
+      <math display="block" class="live"><mi>P</mi><mo>(</mo><mtext>alarm</mtext><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mfrac><mn data-v="beta"></mn><mrow><mn data-v="beta"></mn><mo>+</mo><mn data-v="lambda"></mn></mrow></mfrac><mo>)</mo></mrow><mn data-v="alpha"></mn></msup><mo>=</mo><mn data-v="p24"></mn></math>
+      <p>That is the big number on the main page, shown between 1% and 99% because popcorn is never impossible. The full count distribution is a <b>negative binomial</b>. Here it is for the next 7 days:</p>
+      <ol class="dist" id="dist"></ol>
+    </section>
+
+    <section class="panel step">
+      <h2><span class="num">5</span> The other numbers</h2>
+      <p><b>"50% chance it happens by"</b> sets the chance of zero alarms to ½ and solves for the exposure:</p>
+      <math display="block"><msup><mrow><mo>(</mo><mfrac><mi>β</mi><mrow><mi>β</mi><mo>+</mo><msup><mi>Λ</mi><mo>*</mo></msup></mrow></mfrac><mo>)</mo></mrow><mi>α</mi></msup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><msup><mi>Λ</mi><mo>*</mo></msup><mo>=</mo><mi>β</mi><mo>(</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mi>α</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn data-v="lstar"></mn></math>
+      <p>Then it walks forward hour by hour until the exposure reaches that much: <mark data-v="median"></mark>.</p>
+      <p><b>"Most likely next alarm"</b> is the hour in the next week where the chance that the <i>first</i> alarm lands there is highest: <mark data-v="likeliest"></mark>.</p>
+      <p><b>FIRE-CON</b> is just the 24-hour chance in buckets: 5 under <mark data-v="t0"></mark>, 4 under <mark data-v="t1"></mark>, 3 under <mark data-v="t2"></mark>, 2 up to <mark data-v="t3"></mark>, and 1 above that.</p>
+    </section>
+
+    <section class="panel step">
+      <h2><span class="num">6</span> Is it any good? The backtest</h2>
+      <p>For every past day, the model is refitted using only the alarms before that day, makes a forecast <var>p<sub>d</sub></var>, and gets scored against what happened (<var>o<sub>d</sub></var> = 1 for an alarm, 0 for none). The <b>Brier score</b> is the average squared miss, so lower is better:</p>
+      <math display="block"><mi>B</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>p</mi><mi>d</mi></msub><mo>−</mo><msub><mi>o</mi><mi>d</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mspace width="1.5em"/><mtext>skill</mtext><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mi>B</mi><msub><mi>B</mi><mtext>baseline</mtext></msub></mfrac></math>
+      <p>The baseline is the lazy version of the same model: one constant rate, no memory loss and no clock shape.</p>
+      <p class="result" id="backtest"></p>
+    </section>
+
+    <section class="panel step">
+      <h2><span class="num">7</span> Honest caveats</h2>
+      <ul class="caveats">
+        <li>A handful of alarms is a tiny dataset. Expect the numbers to jump around.</li>
+        <li>A missing alarm looks exactly like a quiet day, so gaps in the log make the building look calmer than it is.</li>
+        <li>The model assumes alarms don't cause each other. Anyone who has lived through a Double Feature may disagree.</li>
+        <li>It knows nothing about drills, microwaves, weather or actual fires. Never use it to decide whether to evacuate.</li>
+      </ul>
+    </section>
+  </main>
+  <div class="tape" aria-hidden="true"></div>
+  <footer>
+    <p class="evacuate">Always evacuate. Every alarm could be real.</p>
+    <p>Not affiliated with Purdue University or University Residences. All times are West Lafayette time.</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/math.js"></script>
+</body>
+</html>

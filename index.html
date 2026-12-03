@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>South Hall Fire Alarm Tracker</title>
+  <meta name="description" content="How long has South Hall gone without a fire alarm? A live counter, a threat level, and a forecast nobody asked for.">
+  <meta property="og:title" content="South Hall Fire Alarm Tracker">
+  <meta property="og:description" content="Days since the last alarm, live. Check before you microwave.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 22h22z' fill='%23ffd100' stroke='%23111' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M12 9v6M12 18h.01' stroke='%23111' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@800;900&family=VT323&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the chaos</a>
+
+  <header class="ticker">
+    <p><b><i data-icon="alert"></i> EMERGENCY-ISH BROADCAST</b> <span id="ticker">Stand by. Locating shoes.</span></p>
+  </header>
+  <div class="tape" aria-hidden="true"></div>
+
+  <main id="main">
+    <noscript><p class="warning">This sign runs on JavaScript. Without it, please assume the alarm is going off.</p></noscript>
+    <p class="warning" id="warning" role="status" hidden></p>
+
+    <section class="sign" id="sign" aria-labelledby="sign-title">
+      <p class="sign-head"><i data-icon="alert"></i> Safety first-ish</p>
+      <div class="sign-body">
+        <h1 id="sign-title">
+          <span id="sign-before">South Hall has gone</span>
+          <span class="sign-number" id="days">--</span>
+          <span id="sign-after">days without a fire alarm</span>
+        </h1>
+        <p class="timer" id="timer" role="timer" aria-live="off">--d --h --m --s</p>
+        <p class="sign-record" id="record"></p>
+      </div>
+    </section>
+
+    <section class="firecon" id="firecon" aria-labelledby="firecon-title">
+      <div>
+        <h2 id="firecon-title">FIRE-CON <span id="firecon-level">-</span></h2>
+        <p class="firecon-name" id="firecon-name"></p>
+        <p id="firecon-text"></p>
+      </div>
+      <ol class="firecon-scale" id="firecon-scale" aria-hidden="true"></ol>
+    </section>
+
+
+    <section aria-labelledby="forecast-title">
+      <h2 id="forecast-title">The forecast</h2>
+      <div class="forecast">
+        <div class="panel headline">
+          <p class="big" id="p24">--%</p>
+          <p>chance of an alarm in the next 24 hours</p>
+          <p class="confidence" id="confidence"></p>
+        </div>
+        <dl class="panel facts">
+          <div><dt>Most likely next alarm</dt><dd id="likeliest">--</dd></div>
+          <div><dt>50% chance it happens by</dt><dd id="median">--</dd></div>
+          <div><dt>Tonight, 10pm–6am</dt><dd id="tonight">--</dd></div>
+        </dl>
+        <div class="panel">
+          <h3>Next 7 days, starting with what’s left of today</h3>
+          <ol class="week" id="week"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="should-title">
+      <h2 id="should-title">Should I…?</h2>
+      <ul class="should" id="should"></ul>
+    </section>
+
+    <section aria-labelledby="stats-title">
+      <h2 id="stats-title">The numbers</h2>
+      <ul class="stats" id="stats"></ul>
+      <div class="charts">
+        <figure class="card chart">
+          <figcaption><b>Alarms per week</b> <span id="weekly-note"></span></figcaption>
+          <div class="plot" id="weekly"></div>
+        </figure>
+        <figure class="card chart">
+          <figcaption><b>Days between alarms</b> <span id="gaps-note"></span></figcaption>
+          <div class="plot" id="gaps"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="ach-title">
+      <h2 id="ach-title">Achievements <span id="ach-count"></span></h2>
+      <ul class="achievements" id="achievements"></ul>
+    </section>
+
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">Incident log</h2>
+      <label class="search">Search the log
+        <input id="search" type="search" placeholder="popcorn, 3am, regret" autocomplete="off">
+      </label>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="log-title">
+        <table>
+          <thead><tr>
+            <th scope="col">When</th><th scope="col">Cause</th><th scope="col">Where</th>
+            <th scope="col">Lasted</th><th scope="col">Temp</th><th scope="col">Notes</th>
+          </tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+      <p class="fine" id="log-note" aria-live="polite"></p>
+    </section>
+
+    <section class="panel how" aria-labelledby="how-title">
+      <h2 id="how-title">How the prediction works</h2>
+      <p>No crystal ball. No AI. Just a Poisson process that has seen some things.</p>
+      <ul>
+        <li><b>How often:</b> it starts with a mild hunch, then counts real alarms. Recent ones count more, because the building has moods.</li>
+        <li><b>When:</b> it learns which hours and weekdays the alarm prefers, smoothed so that one 3am incident doesn't become a prophecy.</li>
+        <li><b>The odds:</b> it combines both, and admits it isn't sure about the rate. Displayed odds stay between 1% and 99%, because popcorn is never impossible.</li>
+      </ul>
+      <p id="backtest"></p>
+      <p><a class="more" href="math.html">Show me the actual math <i data-icon="arrow"></i></a></p>
+      <p><b>The catch:</b> this is a tiny dataset collected by people standing outside in slides. It can't see microwaves, drills or a real fire. Never use it to decide whether to evacuate.</p>
+    </section>
+  </main>
+
+  <div class="tape" aria-hidden="true"></div>
+  <footer>
+    <p class="evacuate">Always evacuate. Every alarm could be real.</p>
+    <p>A student-made joke with real data. Not affiliated with Purdue University or University Residences.</p>
+    <p>All times are West Lafayette time. <a href="math.html">The math</a></p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+  <!-- GoatCounter: cookieless analytics. Loads only when js/config.js has a site code. -->
+  <script>
+    if (/^[a-z0-9-]+$/i.test(CONFIG.goatcounterCode)) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://gc.zgo.at/count.js';
+      s.dataset.goatcounter = `https://${CONFIG.goatcounterCode}.goatcounter.com/count`;
+      document.body.append(s);
+    }
+  </script>
+</body>
+</html>
