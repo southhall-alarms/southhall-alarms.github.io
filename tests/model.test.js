@@ -87,6 +87,9 @@ test('model: profiles average 1 and the predictive formula holds', () => {
   const exposure = Model.exposure(model, NOW, NOW + 5 * Model.DAY);
   close(Model.probability(model, NOW, NOW + 5 * Model.DAY), 1 - (model.beta / (model.beta + exposure)) ** model.alpha);
   close(Model.probability(model, NOW, Model.medianEta(model, NOW)), 0.5, 1e-6);
+  for (const q of [0.25, 0.75]) close(Model.probability(model, NOW, Model.etaQuantile(model, NOW, q)), q, 1e-6);
+  const { window, median } = Model.predict(load(TWENTY), NOW, CONFIG);
+  assert.ok(NOW < window.early && window.early < median && median < window.late);
 });
 
 test('model: recent alarms matter more than old ones', () => {

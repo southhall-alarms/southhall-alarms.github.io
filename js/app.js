@@ -19,7 +19,8 @@
     return t => f.format(t);
   };
   const dayTime = formatter({ weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const dayHour = formatter({ weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' });
+  const predictDay = formatter({ weekday: 'short', month: 'short', day: 'numeric' });
+  const shortDay = formatter({ month: 'short', day: 'numeric' });
   const logDate = formatter({ weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   const logTime = formatter({ hour: 'numeric', minute: '2-digit' });
   // For plain YYYY-MM-DD strings, which have no zone of their own.
@@ -134,10 +135,11 @@
         : `Based on ${alarms.length} alarms${test ? '' : ' and not enough history to test itself'}.`;
     $('confidence').replaceChildren(el('b', { textContent: `Confidence: ${label}. ` }), why);
 
-    $('likeliest').textContent = p.likeliest
-      ? `${dayHour(p.likeliest.t)}–${formatter({ hour: 'numeric' })(p.likeliest.t + HOUR)}`
-      : 'No pattern yet';
-    $('median').textContent = p.median ? dayTime(p.median) : 'Over a year from now';
+    // Rounded to the half hour: more precision would be pretend precision.
+    const half = t => Math.round(t / (HOUR / 2)) * (HOUR / 2);
+    $('median').textContent = p.median ? `${predictDay(p.median)}, around ${logTime(half(p.median))}` : 'Over a year from now';
+    $('window').textContent = p.window.early && p.window.late
+      ? `${shortDay(p.window.early)} – ${shortDay(p.window.late)}` : 'Too far out to call';
     $('tonight').textContent = `${percent(p.tonight)} chance`;
 
     $('week').replaceChildren(...p.days.map((d, i) => {

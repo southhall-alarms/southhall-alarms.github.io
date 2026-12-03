@@ -12,7 +12,6 @@
   const fixed = (x, d = 2) => x.toFixed(d);
   const pct = p => `${Math.round(Model.clamp(p) * 100)}%`;
   const when = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const hourFmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' });
 
   let alarms = [];
   try {
@@ -42,7 +41,8 @@
   set('p24', `${fixed(p.p24 * 100, 1)}%`);
   set('lstar', fixed(lstar, 2));
   set('median', p.median ? when.format(p.median) : 'over a year away');
-  set('likeliest', p.likeliest ? hourFmt.format(p.likeliest.t) : 'no pattern yet, because the log is empty');
+  set('early', p.window.early ? when.format(p.window.early) : 'over a year away');
+  set('late', p.window.late ? when.format(p.window.late) : 'over a year away');
   CONFIG.fireconThresholds.forEach((t, i) => set(`t${i}`, pct(t)));
 
   // Step 2: each alarm's weight.

@@ -186,9 +186,10 @@ const Model = (() => {
   const probFromExposure = (model, lambda) => 1 - (model.beta / (model.beta + lambda)) ** model.alpha;
   const probability = (model, from, to) => probFromExposure(model, exposure(model, from, to));
 
-  // Instant by which an alarm is 50% likely, or null if over a year away.
-  function medianEta(model, now) {
-    const target = model.beta * (2 ** (1 / model.alpha) - 1);
+  // Instant by which the next alarm is q likely to have happened, or null if
+  // that's over a year away. Solves 1 - (beta / (beta + L))^alpha = q for L.
+  function etaQuantile(model, now, q) {
+    const target = model.beta * ((1 - q) ** (-1 / model.alpha) - 1);
     let total = 0;
     for (let t = now; t < now + 365 * DAY;) {
       const end = (Math.floor(t / HOUR) + 1) * HOUR;
@@ -199,6 +200,8 @@ const Model = (() => {
     }
     return null;
   }
+
+  const medianEta = (model, now) => etaQuantile(model, now, 0.5);
 
   // The full clock hour in the next 7 days most likely to hold the next alarm.
   function likeliestHour(model, now) {
@@ -241,6 +244,8 @@ const Model = (() => {
       tonight: probability(model, night.from, night.to),
       days,
       median: medianEta(model, now),
+      // The middle half of the outcomes: 25% before early, 25% after late.
+      window: { early: etaQuantile(model, now, 0.25), late: etaQuantile(model, now, 0.75) },
       // With an empty log every hour ties, so there is no honest answer.
       likeliest: model.count ? likeliestHour(model, now) : null,
       within: hours => probability(model, now, now + hours * HOUR)
@@ -388,7 +393,7 @@ const Model = (() => {
 
   return {
     HOUR, DAY, parseCsv, local, zonedToUtc, dayNumber, addDays, fit, exposure, probability,
-    predict, medianEta, tonight, countDistribution, backtest, confidence, clamp, firecon, stats, weekly, achievements
+    predict, medianEta, etaQuantile, tonight, countDistribution, backtest, confidence, clamp, firecon, stats, weekly, achievements
   };
 })();
 

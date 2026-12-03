@@ -78,10 +78,10 @@
 
     <section class="panel step">
       <h2><span class="num">5</span> The other numbers</h2>
-      <p><b>"50% chance it happens by"</b> sets the chance of zero alarms to ½ and solves for the exposure:</p>
+      <p><b>"Next alarm predicted"</b> is the moment the model gives even odds that the alarm has already gone off. Set the chance of zero alarms to ½ and solve for the exposure:</p>
       <math display="block"><msup><mrow><mo>(</mo><mfrac><mi>β</mi><mrow><mi>β</mi><mo>+</mo><msup><mi>Λ</mi><mo>*</mo></msup></mrow></mfrac><mo>)</mo></mrow><mi>α</mi></msup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><msup><mi>Λ</mi><mo>*</mo></msup><mo>=</mo><mi>β</mi><mo>(</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mi>α</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn data-v="lstar"></mn></math>
-      <p>Then it walks forward hour by hour until the exposure reaches that much: <mark data-v="median"></mark>.</p>
-      <p><b>"Most likely next alarm"</b> is the hour in the next week where the chance that the <i>first</i> alarm lands there is highest: <mark data-v="likeliest"></mark>.</p>
+      <p>Then it walks forward hour by hour, adding up the risk of each hour, until the exposure reaches that much: <mark data-v="median"></mark>. Risky hours add up faster, so the prediction tends to land in the middle of the night.</p>
+      <p><b>"Likely window"</b> does the same for ¼ and ¾. The next alarm has a 50% chance of landing between <mark data-v="early"></mark> and <mark data-v="late"></mark>, a 25% chance of coming sooner and a 25% chance of coming later.</p>
       <p><b>FIRE-CON</b> is just the 24-hour chance in buckets: 5 under <mark data-v="t0"></mark>, 4 under <mark data-v="t1"></mark>, 3 under <mark data-v="t2"></mark>, 2 up to <mark data-v="t3"></mark>, and 1 above that.</p>
     </section>
 
