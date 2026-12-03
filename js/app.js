@@ -194,13 +194,14 @@
         el('div', { className: 'value', textContent: value }),
         el('div', { className: 'label', textContent: label }),
         el('div', { className: 'note', textContent: note || '' }))));
+    $('stats').lastElementChild.append(el('a', { className: 'box-link', href: 'visitors.html' }, 'Visitor stats ', Icons.el('arrow')));
   }
 
   async function loadVisitors() {
     const code = CONFIG.goatcounterCode;
     if (!/^[a-z0-9-]+$/i.test(code)) return;
     try {
-      const response = await fetch(`https://${code}.goatcounter.com/counter/TOTAL.json`);
+      const response = await fetch(`https://${code}.goatcounter.com/counter/TOTAL.json?start=${CONFIG.analyticsSince}`);
       if (!response.ok) return;
       const { count } = await response.json();
       if (!count) return;

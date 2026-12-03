@@ -369,3 +369,13 @@ var { font-style: italic; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Visitors page ---------- */
+
+.box-link { display: inline-flex; gap: .3rem; align-items: center; margin-top: .35rem; font-size: .85rem; }
+.visitor-stats { margin-top: 1.5rem; }
+.pages { display: grid; gap: .55rem; margin-top: .75rem; }
+.pages li { display: grid; grid-template-columns: 7.5rem 1fr 3rem; align-items: center; gap: .75rem; font-weight: 800; font-size: .95rem; }
+.pages b { text-align: right; font-variant-numeric: tabular-nums; }
+.notes { list-style: disc; padding-left: 1.25rem; color: var(--muted); }
+.notes li + li { margin-top: .35rem; }

@@ -14,6 +14,8 @@ const CONFIG = {
 
   // "mycode" from mycode.goatcounter.com. Blank = analytics off.
   goatcounterCode: 'southhall-alarms',
+  // First day of analytics. Counts start here; it also keeps GoatCounter's cache fresh.
+  analyticsSince: '2026-12-03',
 
   // 24h probability cut-offs between FIRE-CON 5|4, 4|3, 3|2 and 2|1.
   fireconThresholds: [0.10, 0.25, 0.45, 0.65],
