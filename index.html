@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>South Hall Fire Alarm Tracker</title>
+  <meta name="description" content="A record of fire alarms at South Hall: when they happened, how often, and conditions outside.">
+  <meta property="og:title" content="South Hall Fire Alarm Tracker">
+  <meta property="og:description" content="A running log of South Hall fire alarms.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#c8102e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 22h22z' fill='%23ffd100' stroke='%23111' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M12 9v6M12 18h.01' stroke='%23111' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=16">
+  <script src="js/theme.js?v=16"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="ticker">
+    <p></p>
+    <button class="theme-toggle" type="button" data-theme-toggle>Dark mode</button>
+  </header>
+
+  <main id="main">
+    <noscript><p class="warning">This page needs JavaScript to show the alarm log.</p></noscript>
+    <p class="warning" id="warning" role="status" hidden></p>
+
+    <section class="sign" id="sign" aria-labelledby="sign-title">
+      <div class="sign-body">
+        <h1 id="sign-title">
+          <span id="sign-before">South Hall has gone</span>
+          <span class="sign-number" id="days">--</span>
+          <span id="sign-after">days without a fire alarm</span>
+        </h1>
+        <p class="sign-record" id="record"></p>
+      </div>
+    </section>
+
+
+    <section aria-labelledby="stats-title">
+      <div class="section-head"><h2 id="stats-title">The numbers</h2><p>Everything since tracking began</p></div>
+      <ul class="stats" id="stats"></ul>
+      <div class="charts">
+        <figure class="card chart">
+          <figcaption><b>Alarms per week</b> <span id="weekly-note"></span></figcaption>
+          <div class="plot" id="weekly"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="patterns-title">
+      <div class="section-head"><h2 id="patterns-title">The patterns</h2><p>Hover or tap any bar or day for details</p></div>
+      <div class="charts patterns">
+        <figure class="card chart">
+          <figcaption><b>What time the alarm goes off</b> <span>Alarms by hour of the day. Hover or tap a bar for the dates.</span></figcaption>
+          <div class="plot" id="clock"></div>
+        </figure>
+        <figure class="card chart">
+          <figcaption><b>Alarm calendar</b> <span id="cal-note"></span></figcaption>
+          <div class="plot" id="calendar"></div>
+        </figure>
+        <figure class="card chart">
+          <figcaption><b>Alarms by night</b> <span>Anything before 7am counts toward the night before, so 2am Monday is Sunday night</span></figcaption>
+          <div class="plot" id="weekdays"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="log-title">
+      <div class="section-head"><h2 id="log-title">Incident log</h2><p>Newest first. ~ means the time is approximate.</p></div>
+      <label class="search">Search the log
+        <input id="search" type="search" placeholder="date, time, cause" autocomplete="off">
+      </label>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="log-title">
+        <table>
+          <thead><tr>
+            <th scope="col">When</th><th scope="col">Cause</th><th scope="col">Where</th>
+            <th scope="col">Lasted</th><th scope="col">Temp</th><th scope="col">Notes</th>
+          </tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+      <p class="fine" id="log-note" aria-live="polite"></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="evacuate">Always evacuate. Every alarm could be real.</p>
+    <p>Not affiliated with Purdue University or University Residences.</p>
+    <p>All times are West Lafayette time. <a href="visitors.html">Visitors</a></p>
+  </footer>
+
+  <script src="js/config.js?v=16"></script>
+  <script src="js/model.js?v=16"></script>
+  <script src="js/icons.js?v=16"></script>
+  <script src="js/charts.js?v=16"></script>
+  <script src="js/viz.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
+  <!-- GoatCounter: cookieless analytics. Loads only when js/config.js has a site code. -->
+  <script>
+    if (/^[a-z0-9-]+$/i.test(CONFIG.goatcounterCode)) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://gc.zgo.at/count.js';
+      s.dataset.goatcounter = `https://${CONFIG.goatcounterCode}.goatcounter.com/count`;
+      document.body.append(s);
+    }
+  </script>
+</body>
+</html>

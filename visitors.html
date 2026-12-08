@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visitors · South Hall Fire Alarm Tracker</title>
+  <meta name="description" content="How many people are checking the South Hall fire alarm log.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 22h22z' fill='%23ffd100' stroke='%23111' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M12 9v6M12 18h.01' stroke='%23111' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=16">
+  <script src="js/theme.js?v=16"></script>
+</head>
+<body class="math-page">
+  <main id="main">
+    <div class="math-top">
+      <a class="more" href="./"><i data-icon="back"></i> Back to the log</a>
+      <button class="theme-toggle" type="button" data-theme-toggle>Dark mode</button>
+    </div>
+    <header class="math-intro">
+      <h1>Visitors</h1>
+      <p>How many people check the alarm log. Counted with GoatCounter, which uses no cookies and stores nothing personal.</p>
+      <p class="warning" id="warning" role="status" hidden></p>
+    </header>
+
+    <ul class="stats visitor-stats" id="totals"></ul>
+
+    <section>
+      <figure class="card chart">
+        <figcaption><b>Visitors per day</b> <span id="daily-note"></span></figcaption>
+        <div class="plot" id="daily"></div>
+      </figure>
+    </section>
+
+    <section class="panel">
+      <h3>Which page</h3>
+      <ol class="pages" id="pages"></ol>
+    </section>
+
+    <section class="panel">
+      <h3>Read these numbers with salt</h3>
+      <ul class="notes">
+        <li>GoatCounter updates the public numbers every few hours, so today's count lags behind.</li>
+        <li>People with ad blockers usually aren't counted, so the real number is higher.</li>
+        <li>Someone who visits on two different days counts on both days.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p class="evacuate">Always evacuate. Every alarm could be real.</p>
+    <p>Not affiliated with Purdue University or University Residences.</p>
+    <p><a href="./">The log</a></p>
+  </footer>
+
+  <script src="js/config.js?v=16"></script>
+  <script src="js/model.js?v=16"></script>
+  <script src="js/icons.js?v=16"></script>
+  <script src="js/charts.js?v=16"></script>
+  <script src="js/visitors.js?v=16"></script>
+  <!-- GoatCounter: cookieless analytics. Loads only when js/config.js has a site code. -->
+  <script>
+    if (/^[a-z0-9-]+$/i.test(CONFIG.goatcounterCode)) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://gc.zgo.at/count.js';
+      s.dataset.goatcounter = `https://${CONFIG.goatcounterCode}.goatcounter.com/count`;
+      document.body.append(s);
+    }
+  </script>
+</body>
+</html>
