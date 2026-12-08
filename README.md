@@ -70,6 +70,6 @@ The public site is a plain report. The forecast, FIRE-CON level, streaks and the
 Any static host works: upload the folder as is. There is no build step. When you change a page or a script, bump the `?v=` number on every `css/` and `js/` link in `index.html` and `visitors.html` (all the same number). Otherwise a visitor's cached page can pair with a newer script. `tests/assets.test.js` checks they match.
 
 ## Disclaimer
-**Evacuate every time the fire alarm sounds. Every alarm must be taken seriously.**
+**Always evacuate when the fire alarm sounds. Every alarm must be taken seriously.**
 
 This project is *not* affiliated with Purdue University or University Residences.
