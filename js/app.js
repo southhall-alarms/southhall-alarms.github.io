@@ -52,29 +52,13 @@
       ['stopwatch', 'green', s.averageGap === null ? '—' : `${days(s.averageGap)}d`, 'Average gap',
         s.averageGap === null ? 'needs 2 alarms' : ''],
       ['snowflake', 'blue', s.coldest === null ? '—' : `${s.coldest}°F`, 'Coldest evacuation',
-        s.coldest === null ? 'no temps logged' : ''],
-      ['eye', 'orange', '—', 'Site visitors', 'analytics off']
+        s.coldest === null ? 'no temps logged' : '']
     ];
     $('stats').replaceChildren(...boxes.map(([icon, color, value, label, note]) =>
       el('li', { className: 'card' }, Icons.el(icon, `stat-icon ${color}`),
         el('div', { className: 'value', textContent: value }),
         el('div', { className: 'label', textContent: label }),
         el('div', { className: 'note', textContent: note || '' }))));
-    $('stats').lastElementChild.append(el('a', { className: 'box-link', href: 'visitors.html' }, 'Visitor stats ', Icons.el('arrow')));
-  }
-
-  async function loadVisitors() {
-    const code = CONFIG.goatcounterCode;
-    if (!/^[a-z0-9-]+$/i.test(code)) return;
-    try {
-      const response = await fetch(`https://${code}.goatcounter.com/counter/TOTAL.json?start=${CONFIG.analyticsSince}`);
-      if (!response.ok) return;
-      const { count } = await response.json();
-      if (!count) return;
-      const box = $('stats').lastElementChild;
-      box.querySelector('.value').textContent = count;
-      box.querySelector('.note').textContent = 'all time';
-    } catch { /* blocked or offline: the box keeps saying "analytics off" */ }
   }
 
   /* ---------- Charts ---------- */
@@ -210,7 +194,6 @@
     };
     [renderSummary, renderStats, renderCharts, renderPatterns, renderLog]
       .forEach(fn => safe(fn)());
-    loadVisitors();
     setInterval(safe(renderSummary), 60000);
 
     $('search').addEventListener('input', safe(renderLog));

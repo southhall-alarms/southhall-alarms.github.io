@@ -246,6 +246,7 @@ a { color: var(--accent); font-weight: 800; text-underline-offset: 3px; }
 /* ---------- Stats ---------- */
 
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .stat-icon { width: 1.9rem; height: 1.9rem; stroke-width: 2.25; }
 .stat-icon.red { color: var(--i-red); }
 .stat-icon.yellow { color: var(--i-yellow); }
@@ -408,7 +409,8 @@ var { font-style: italic; }
   .firecon { grid-template-columns: 1fr auto; align-items: center; }
   .forecast { grid-template-columns: 1fr 1fr; }
   .forecast .panel:last-child { grid-column: 1 / -1; }
-  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .stats > :last-child:nth-child(odd) { grid-column: auto; }
 }
 @media (min-width: 60rem) {
   .charts { grid-template-columns: 1fr 1fr; }
