@@ -137,6 +137,8 @@ a { color: var(--accent); font-weight: 800; text-underline-offset: 3px; }
 .math-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
 .math-top .theme-toggle { background: var(--surface-2); color: var(--text); }
 
+.update-note { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 12px; padding: .6rem .9rem; margin-bottom: 1rem; font-size: .9rem; }
+.update-note b { color: inherit; font-weight: 800; }
 .warning { display: flex; gap: .5rem; align-items: center; background: #fff0a6; color: var(--black); border: 2px solid #e8c200; border-radius: 12px; padding: .65rem .9rem; margin-bottom: 1rem; font-weight: 700; }
 
 /* ---------- Safety sign ---------- */
