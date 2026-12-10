@@ -19,7 +19,7 @@ Add one row to `data/alarms.csv` and push. Nothing else needs to change.
 | Column | Format |
 |---|---|
 | `date` | `YYYY-MM-DD` |
-| `time` | 24-hour `HH:MM`, Indianapolis time. Prefix with `~` if approximate: `~02:15` |
+| `time` | 24-hour `HH:MM`, Indianapolis time. Prefix with `~` if approximate: `~02:15`. Leave blank if unknown. |
 | `duration_min` | Minutes, or blank |
 | `cause` | Free text, such as `Burnt popcorn` or `Unknown` |
 | `location` | Free text, or blank |

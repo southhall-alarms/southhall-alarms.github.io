@@ -17,7 +17,8 @@
     return t => f.format(t);
   };
   const logDate = formatter({ weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  const logTime = formatter({ hour: 'numeric', minute: '2-digit' });
+  const clockTime = formatter({ hour: 'numeric', minute: '2-digit' });
+  const logTime = a => (a.time ? `${a.approx ? '~' : ''}${clockTime(a.t)}` : 'time unknown');
   // For plain YYYY-MM-DD strings, which have no zone of their own.
   const plain = options => {
     const f = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...options });
@@ -37,7 +38,7 @@
     $('days').textContent = n === null ? '—' : n;
     $('sign-after').textContent = `${n === 1 ? 'day' : 'days'} without a fire alarm`;
     $('record').textContent = s.total
-      ? `Last alarm: ${logDate(s.last.t)}, ${s.last.approx ? '~' : ''}${logTime(s.last.t)}`
+      ? `Last alarm: ${logDate(s.last.t)}, ${logTime(s.last)}`
       : 'No alarms logged yet.';
   }
 
@@ -139,7 +140,7 @@
     const rows = alarms.slice().reverse().map(a => ({
       cause: a.cause,
       cells: [
-        `${logDate(a.t)}, ${a.approx ? '~' : ''}${logTime(a.t)}${a.approx ? ' (approx.)' : ''}`,
+        `${logDate(a.t)}, ${logTime(a)}${a.approx ? ' (approx.)' : ''}`,
         a.cause,
         a.location || '—',
         a.durationMin === null ? '—' : `${a.durationMin} min`,

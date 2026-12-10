@@ -105,19 +105,23 @@ const Model = (() => {
       if (cells.length < 4 || cells.length > HEADER.length) return skip('wrong number of columns');
       const [date, rawTime, duration, cause, location = '', temp = '', notes = ''] = cells;
       if (!isRealDate(date)) return skip('bad date');
-      const match = /^(~?)\s*(\d{1,2}):(\d{2})$/.exec(rawTime);
-      if (!match || Number(match[2]) > 23 || Number(match[3]) > 59) return skip('bad time');
-      const time = `${match[2].padStart(2, '0')}:${match[3]}`;
+      // A blank time means the alarm is known but its time isn't. It is placed
+      // at noon for ordering and gaps, and left out of anything about the hour.
+      const match = rawTime === '' ? null : /^(~?)\s*(\d{1,2}):(\d{2})$/.exec(rawTime);
+      if (rawTime !== '' && (!match || Number(match[2]) > 23 || Number(match[3]) > 59)) return skip('bad time');
+      const time = match ? `${match[2].padStart(2, '0')}:${match[3]}` : null;
       const durationMin = number(duration, 0, 1440);
       if (Number.isNaN(durationMin)) return skip('bad duration');
       const tempF = number(temp, -60, 130);
       if (Number.isNaN(tempF)) return skip('bad temperature');
-      const t = zonedToUtc(date, time, timezone);
+      const t = zonedToUtc(date, time || '12:00', timezone);
       if (t > now + HOUR) return skip('date is in the future');
-      if (seen.has(`${date} ${time}`)) return skip('duplicate alarm');
-      seen.add(`${date} ${time}`);
+      if (time) {
+        if (seen.has(`${date} ${time}`)) return skip('duplicate alarm');
+        seen.add(`${date} ${time}`);
+      }
       alarms.push({
-        t, date, time, approx: match[1] === '~', durationMin,
+        t, date, time, approx: !!match && match[1] === '~', durationMin,
         cause: cause || 'Unknown', location, tempF, notes
       });
     });
@@ -164,7 +168,7 @@ const Model = (() => {
       const observed = Math.max(0, (now - observationStart(cfg)) / DAY);
       beta += (1 - Math.exp(-decay * observed)) / decay;
     }
-    const hours = profile(24, past.map(a => ({
+    const hours = profile(24, past.filter(a => a.time).map(a => ({
       at: local(a.t, tz).hour, sigma: m.hourSigma * (a.approx ? 2 : 1)
     })), m.shapePseudoCount);
     const days = profile(7, past.map(a => ({ at: local(a.t, tz).dow, sigma: m.daySigma })), m.shapePseudoCount);
@@ -311,7 +315,7 @@ const Model = (() => {
       current,
       longest: last ? Math.max(current, ...gaps.map(g => g.days)) : null,
       thisMonth: alarms.filter(a => a.date.startsWith(month)).length,
-      night: alarms.filter(a => Number(a.time.slice(0, 2)) < 6).length,
+      night: alarms.filter(a => a.time && Number(a.time.slice(0, 2)) < 6).length,
       averageGap: gaps.length ? gaps.reduce((s, g) => s + g.days, 0) / gaps.length : null,
       coldest: temps.length ? Math.min(...temps) : null,
       gaps

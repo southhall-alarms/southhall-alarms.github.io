@@ -29,6 +29,16 @@ test('csv: fields, blanks, approximate times and quoting', () => {
   assert.deepEqual([b.approx, b.durationMin, b.cause, b.tempF, b.notes], [false, 12, 'Toast, again', -3, 'said "oops"']);
 });
 
+test('csv: a blank time is allowed and kept out of the hour shape', () => {
+  const alarms = load(['2026-11-01,,,Unknown,,,', '2026-11-01,,,Unknown,,,', '2026-11-03,03:00,,Unknown,,,']);
+  assert.deepEqual(alarms.map(a => [a.date, a.time, a.approx]), [['2026-11-01', null, false], ['2026-11-01', null, false], ['2026-11-03', '03:00', false]]);
+  assert.equal(alarms[0].t, at('2026-11-01'));
+  assert.equal(Model.stats(alarms, NOW, CONFIG).night, 1);
+  const shaped = Model.fit(alarms, NOW, CONFIG).hours;
+  const only = Model.fit(alarms.slice(2), NOW, CONFIG).hours;
+  shaped.forEach((h, i) => close(h, only[i]));
+});
+
 test('csv: BOM, CRLF, unsorted rows and an empty log', () => {
   const { alarms, warnings } = Model.parseCsv(
     `﻿${HEADER}\r\n2026-11-02,10:00,,B,,,\r\n2026-11-01,10:00,,A,,,\r\n`, { timezone: tz, now: NOW });

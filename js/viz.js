@@ -8,15 +8,15 @@ const Viz = (() => {
 
   /* ---------- Data ---------- */
 
-  // Minutes after midnight for each alarm, with its date and approx flag.
-  const clockPoints = alarms => alarms.map(a => {
+  // Minutes after midnight for each alarm with a known time, with its date and approx flag.
+  const clockPoints = alarms => alarms.filter(a => a.time).map(a => {
     const [h, m] = a.time.split(':').map(Number);
     return { date: a.date, time: a.time, minutes: h * 60 + m, approx: a.approx };
   });
 
   // Alarms before 7am belong to the night before: 2am Monday is "Sunday night".
   const MORNING = 7;
-  const nightOf = a => (Number(a.time.slice(0, 2)) < MORNING ? M.addDays(a.date, -1) : a.date);
+  const nightOf = a => (a.time && Number(a.time.slice(0, 2)) < MORNING ? M.addDays(a.date, -1) : a.date);
 
   // Alarm counts by night of the week, Monday..Sunday.
   function weekdayCounts(alarms) {
@@ -140,6 +140,8 @@ const Viz = (() => {
     caption.className = 'hours-caption';
     caption.append(Object.assign(document.createElement('b'), { textContent: `${night} of ${points.length}` }),
       ' alarms went off between midnight and 6am.');
+    const unknown = alarms.length - points.length;
+    if (unknown) caption.append(` ${unknown} more with an unknown time ${unknown === 1 ? 'is' : 'are'} not shown.`);
     box.replaceChildren(cols, axis, caption, tip);
   }
 
